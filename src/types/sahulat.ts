@@ -147,6 +147,8 @@ export interface ChatMessage {
   toolTraces?: ToolTrace[];
   artifacts?: AgentArtifact[];
   sources?: GroundingSource[];
+  isStreaming?: boolean;
+  statusText?: string;
   error?: boolean;
 }
 

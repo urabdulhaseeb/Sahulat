@@ -1,16 +1,17 @@
 import { useState } from 'react';
 import { Search } from 'lucide-react';
+import { motion } from 'motion/react';
 import { CIVIC_WORKFLOWS, generateCivicChecklist, type CivicCategory } from '../lib/pakistanTools';
 import type { AgentArtifact, CivicChecklistResult, PakistaniCity } from '../types/sahulat';
 import { ArtifactCard } from './ArtifactCard';
 
 const CATEGORIES: Array<{ id: CivicCategory; label: string }> = [
-  { id: 'nadra_cnic', label: 'NADRA Smart CNIC' },
-  { id: 'passport', label: 'E-Passport & MRP' },
+  { id: 'nadra_cnic', label: 'NADRA CNIC' },
+  { id: 'passport', label: 'E-Passport' },
   { id: 'driving_license', label: 'Driving License' },
-  { id: 'fbr_filer', label: 'FBR Active Filer' },
-  { id: 'hec_attestation', label: 'HEC Degree Attestation' },
-  { id: 'vehicle_challan', label: 'Vehicle Token & E-Challan' },
+  { id: 'fbr_filer', label: 'FBR Filer' },
+  { id: 'hec_attestation', label: 'HEC Attestation' },
+  { id: 'vehicle_challan', label: 'Token & E-Challan' },
 ];
 
 interface CivicGuidesViewProps {
@@ -48,77 +49,101 @@ export function CivicGuidesView({
     );
   });
 
+  const activeCategory = filteredCategories.some((c) => c.id === selectedCategory)
+    ? selectedCategory
+    : filteredCategories[0]?.id ?? selectedCategory;
+
   const activeChecklist = {
-    ...checklists[selectedCategory],
+    ...checklists[activeCategory],
     city,
   };
 
   return (
-    <div className="flex-1 overflow-y-auto bg-[#F8FAFC] px-6 sm:px-8 py-8">
-      <div className="max-w-6xl mx-auto space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-5">
-          <div>
-            <div className="text-xs text-slate-500">
-              {city} · Official Portals, Fees & Step-by-Step Checklists
-            </div>
-            <h1 className="font-display text-2xl font-semibold text-slate-900 mt-1">
-              Pakistani Civic Paperwork Guides
-            </h1>
-          </div>
-
-          <div className="relative w-full sm:w-72">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter NADRA, FBR, Passport..."
-              className="w-full rounded-lg border border-slate-200 bg-white pl-9 pr-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0F3D2E]/20 focus:border-[#0F3D2E]"
-            />
+    <div className="flex-1 overflow-y-auto overscroll-contain bg-[var(--bg-app)]">
+      {/* Cohesive Sub-Toolbar: Horizontally scrollable pill tabs with edge fade + Pill search */}
+      <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 pt-2 pb-2 flex flex-wrap items-center justify-between gap-3">
+        <div className="overflow-x-auto scroll-fade-x max-w-full">
+          <div className="inline-flex items-center gap-1 p-1 bg-[var(--surface)] rounded-full border border-[var(--border)] shadow-xs min-w-max">
+            {filteredCategories.map((cat) => (
+              <button
+                key={cat.id}
+                type="button"
+                onClick={() => setSelectedCategory(cat.id)}
+                className={`px-4 py-2 min-h-[38px] text-[13px] font-medium rounded-full transition-all duration-150 whitespace-nowrap shrink-0 ${
+                  activeCategory === cat.id
+                    ? 'bg-[var(--ink-1)] text-white shadow-xs'
+                    : 'text-[var(--muted)] hover:text-[var(--ink-1)]'
+                }`}
+              >
+                {cat.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-[300px_minmax(0,1fr)] gap-6 items-start">
-          <div className="space-y-2">
-            {filteredCategories.length === 0 ? (
-              <div className="bg-white border border-slate-200 rounded-xl p-4 text-xs text-slate-600">
-                No matching guide found. Ask the AI agent directly for custom civic help.
-              </div>
-            ) : (
-              filteredCategories.map((cat) => {
-                const info = CIVIC_WORKFLOWS[cat.id];
-                const isActive = selectedCategory === cat.id;
-                return (
-                  <button
-                    key={cat.id}
-                    type="button"
-                    onClick={() => setSelectedCategory(cat.id)}
-                    className={`w-full text-left rounded-xl border p-4 transition-colors ${
-                      isActive
-                        ? 'border-[#0F3D2E] bg-white'
-                        : 'border-slate-200 bg-white hover:bg-slate-50'
-                    }`}
-                  >
-                    <div className="text-sm font-medium text-slate-900">{cat.label}</div>
-                    <div className="text-xs text-slate-500 mt-1 truncate">{info.authority}</div>
-                  </button>
-                );
-              })
-            )}
+        <div className="relative w-full sm:w-64">
+          <Search
+            className="w-4 h-4 text-[var(--muted)] absolute left-4 top-1/2 -translate-y-1/2"
+            strokeWidth={1.5}
+          />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Filter workflows..."
+            className="w-full rounded-full border border-[var(--border)] bg-[var(--surface)] pl-11 pr-4 py-2 min-h-[44px] sm:min-h-[40px] text-base sm:text-[13px] text-[var(--ink-1)] placeholder:text-[var(--muted)]/75 focus:outline-none focus:border-[var(--accent)] focus:ring-2 focus:ring-[var(--accent)]/60"
+          />
+        </div>
+      </div>
 
-            <button
-              type="button"
-              onClick={() =>
-                onAskAgent(
-                  `I am in ${city} and need help with ${activeChecklist.title}. Check latest timings or special rules and tell me what to prepare before visiting.`
-                )
-              }
-              className="w-full mt-3 px-4 py-2.5 text-xs font-medium rounded-lg bg-[#0F3D2E] text-white hover:bg-[#0B2E22] transition-colors"
-            >
-              Ask Agent About {CATEGORIES.find((c) => c.id === selectedCategory)?.label}
-            </button>
+      <motion.div
+        initial={{ opacity: 0, y: 4 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.16, ease: 'easeOut' }}
+        className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-8 space-y-6 sm:space-y-8"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <div className="text-[12px] font-medium text-[var(--muted)]">
+              {city} · Official Portals, Fees & Interactive Checklist
+            </div>
+            <h1 className="font-display text-[clamp(1.75rem,3.6vw,2.5rem)] font-medium tracking-[-0.03em] text-[var(--ink-1)] mt-1">
+              {activeChecklist.title}
+            </h1>
           </div>
 
+          <button
+            type="button"
+            onClick={() =>
+              onAskAgent(
+                `I am in ${city} and need help with ${activeChecklist.title}. Check latest timings or special rules and tell me what to prepare before visiting.`
+              )
+            }
+            className="btn-primary px-5 py-2.5 text-[14px] font-medium whitespace-nowrap shrink-0 self-start sm:self-auto"
+          >
+            Ask Agent About This
+          </button>
+        </div>
+
+        {filteredCategories.length === 0 ? (
+          <div className="sahulat-card p-10 text-center space-y-3">
+            <div className="font-display text-[20px] font-medium text-[var(--ink-1)]">
+              No matching civic guide
+            </div>
+            <p className="text-[15px] text-[var(--muted)] max-w-md mx-auto">
+              Clear the filter or ask Sahulat directly in Agent Desk for custom government paperwork help.
+            </p>
+            <div className="pt-1">
+              <button
+                type="button"
+                onClick={() => setSearch('')}
+                className="btn-secondary px-5 py-2 text-[13px] font-medium"
+              >
+                Reset Filter
+              </button>
+            </div>
+          </div>
+        ) : (
           <ArtifactCard
             artifact={activeChecklist}
             onSave={onSaveCase}
@@ -126,12 +151,12 @@ export function CivicGuidesView({
             onUpdateChecklist={(updated) =>
               setChecklists((prev) => ({
                 ...prev,
-                [selectedCategory]: updated,
+                [activeCategory]: updated,
               }))
             }
           />
-        </div>
-      </div>
+        )}
+      </motion.div>
     </div>
   );
 }
