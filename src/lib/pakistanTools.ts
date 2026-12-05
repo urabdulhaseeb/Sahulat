@@ -6,7 +6,7 @@ import type {
   HouseholdBudgetResult,
   PakistaniCity,
   SolarBackupResult,
-} from '../types/sahulat.js';
+} from '../types/sahulat.ts';
 
 export const CITY_TO_DISCO: Record<PakistaniCity, DiscoProvider> = {
   Lahore: 'LESCO',

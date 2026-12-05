@@ -18,14 +18,14 @@ import {
   CITY_TO_DISCO,
   generateCivicChecklist,
   type CivicCategory,
-} from './src/lib/pakistanTools.js';
+} from './src/lib/pakistanTools.ts';
 import type {
   AgentArtifact,
   FormalLetterResult,
   GroundingSource,
   PakistaniCity,
   ToolTrace,
-} from './src/types/sahulat.js';
+} from './src/types/sahulat.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
